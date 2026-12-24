@@ -195,3 +195,62 @@ function check() {
   }); });
   home();
 }
+
+// ===== محتوى وحدة المسارين =====
+const MORE = [
+ ["أهداف الأمن السيبراني: السرية، السلامة، التوافر، المساءلة.\nمجالاته: أمن الشبكات، الأنظمة، البيانات، التطبيقات، الحسابات والبريد، التوعية، إدارة الحوادث.", "Goals: confidentiality, integrity, availability, accountability.\nFields: network, system, data, application, account and email security, awareness, incident response."],
+ ["حصان طروادة: برنامج يبدو مفيدًا ويخفي ضررًا.\nحجب الخدمة: إغراق موقع بالطلبات حتى يتعطل.", "Trojan: looks useful but hides harm.\nDenial of service: floods a site until it stops."],
+ ["الأدوات: جدار ناري، مضاد فيروسات، تشفير، نسخ احتياطي، VPN، مصادقة ثنائية.\nكلمة المرور القوية: 12 حرفًا على الأقل، متنوعة، غير مكررة، بلا معلومات شخصية.", "Tools: firewall, antivirus, encryption, backup, VPN, two-step verification.\nStrong password: 12+ characters, mixed, not reused, no personal details."],
+ ["Wi-Fi المنزل: غيّر كلمة المرور الافتراضية، استخدم WPA2 أو WPA3، أوقف WPS، حدّث الراوتر، اعمل شبكة للضيوف.\nالهاتف: قفل شاشة، متاجر رسمية، راجع الصلاحيات.", "Home Wi-Fi: change the default password, use WPA2 or WPA3, turn off WPS, update the router, add a guest network.\nPhone: screen lock, official stores, review permissions."]
+];
+UNITS.forEach((u, i) => { u.tAr += "\n" + MORE[i][0]; u.tEn += "\n" + MORE[i][1]; });
+
+const moreGames = games;
+games = function () {
+  moreGames();
+  nav("🗺️ خريطة التهديدات", "🗺️ Threat map", threatMap);
+  nav("📶 حارس Wi-Fi", "📶 Wi-Fi guard", () => wifi(0));
+  nav("📞 سيناريو الهندسة الاجتماعية", "📞 Social engineering scene", social);
+};
+function reward(key, ar, en) { award(key, 100); badge(t(ar, en)); }
+function threatMap() {
+  const q = (ar, en, a, b, c, d) => Q("ما الوقاية من: " + ar + "؟", "How to prevent " + en + "?", a, b, c, d);
+  run(t("خريطة التهديدات", "Threat map"), [
+    q("الفيروس", "a virus", "مضاد فيروسات", "Antivirus", "إيقاف التحديثات", "Stopping updates"),
+    q("برنامج الفدية", "ransomware", "نسخ احتياطي", "Backup", "دفع المال", "Paying"),
+    q("حصان طروادة", "a trojan", "التحميل من مصادر رسمية", "Official sources only", "تحميل النسخ المقرصنة", "Pirated copies"),
+    q("الهندسة الاجتماعية", "social engineering", "عدم مشاركة رمز التحقق", "Never share codes", "الثقة بأي متصل", "Trusting any caller"),
+    q("التصيد", "phishing", "التحقق من الرابط", "Check the link", "الرد بسرعة", "Replying fast"),
+    q("حجب الخدمة", "denial of service", "خدمات صد الهجمات", "Attack protection services", "كلمة سر أقصر", "A shorter password")
+  ], s => { if (s >= 5) reward("g_map", "حارس التهديدات", "Threat guard"); done(t("النتيجة", "Score"), s + " / 6", games); });
+}
+function wifi(n, order) {
+  const steps = [["تغيير كلمة المرور الافتراضية", "Change the default password"], ["اختيار WPA2 أو WPA3", "Choose WPA2 or WPA3"], ["إيقاف WPS", "Turn off WPS"], ["تحديث الراوتر", "Update the router"], ["إنشاء شبكة للضيوف", "Create a guest network"]];
+  order = order || shuffle([0, 1, 2, 3, 4]);
+  page(t("رتّب خطوات حماية Wi-Fi", "Order the Wi-Fi steps"));
+  el("div", steps.slice(0, n).map((x, i) => (i + 1) + ". " + x[L]).join("\n") || t("ابدأ بالخطوة الأولى", "Pick the first step"), "box");
+  if (n === 5) { reward("g_wifi", "حامي Wi-Fi", "Wi-Fi protector"); el("p", t("أحسنت!", "Well done!"), "ok"); }
+  const msg = el("p", "", "err");
+  order.filter(i => i >= n).forEach(i => btn(steps[i][0], steps[i][1], () => { if (i === n) go(() => wifi(n + 1, order)); else msg.textContent = t("فيه خطوة قبلها.", "Another step comes first."); }));
+  nav("رجوع", "Back", games, "");
+}
+function social() {
+  run(t("اتصال من «موظف البنك»", "A call from the \"bank\""), [
+    Q("📞 يقول: حسابك سيتوقف، أعطني رمز التحقق.", "📞 \"Your account will close. Read me the code.\"", "أغلق وأتصل بالبنك بنفسي", "Hang up and call the bank myself", "أعطيه الرمز", "Give the code"),
+    Q("📱 يرسل رابطًا لتحديث بياناتك.", "📱 He sends a link to update your details.", "لا أفتحه", "Don't open it", "أكتب بياناتي", "Enter my details"),
+    Q("🧾 ماذا تفعل بعد المكالمة؟", "🧾 What do you do after the call?", "أبلغ البنك وشخصًا أثق به", "Report it to the bank and someone I trust", "أتجاهل وأحذف الرقم فقط", "Just delete the number")
+  ], s => { if (s === 3) reward("g_social", "حارس الوعي", "Awareness guard"); done(t("النتيجة", "Score"), s + " / 3", games); });
+}
+
+// أنشطة المسار التقليدي ومشروع الوحدة
+const moreClassic = classic;
+classic = function () {
+  moreClassic();
+  nav("✍️ النشاط الورقي والمشروع", "✍️ Worksheet and project", () => {
+    page(t("النشاط والمشروع", "Worksheet and project"));
+    el("div", t("ورقة العمل: لكل من (الفيروس، الفدية، حصان طروادة، الهندسة الاجتماعية، التصيد، حجب الخدمة) اكتب: التعريف، مثال، الوقاية.\n\nحالة: رسالة تطلب رمز التحقق. اكتب نوع الهجوم وعلامات الخطر والتصرف الصحيح.\n\nمشروع «دليل الحارس الرقمي»: مطوية فيها تعريف الأمن السيبراني، 3 تهديدات ووقايتها، 5 نصائح لكلمة المرور، حماية Wi-Fi، علامات التصيد.",
+      "Worksheet: for virus, ransomware, trojan, social engineering, phishing and denial of service write: definition, example, prevention.\n\nCase: a message asks for your code. Name the attack, warning signs and correct action.\n\nProject \"Digital guard guide\": a leaflet with a definition, 3 threats and prevention, 5 password tips, Wi-Fi safety, phishing signs."), "box");
+    btn("طباعة", "Print", () => window.print(), "");
+    nav("رجوع", "Back", classic);
+  });
+};
