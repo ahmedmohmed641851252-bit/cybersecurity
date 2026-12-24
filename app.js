@@ -63,7 +63,7 @@ function pic(name) {
 
 // ===== 1. تسجيل الدخول =====
 function login() {
-  page("Cyber Shield"); const img = el("img", "", "cover"); img.src = "cover.jpg"; img.alt = "Cyber Shield";
+  page("Cyber Shield Academy"); const img = el("img", "", "cover"); img.src = "cover.jpg"; img.alt = "Cyber Shield";
   el("p", t("تعلّم كيف تحمي نفسك على الإنترنت بالدروس والألعاب.", "Learn to protect yourself online with lessons and games."));
   const u = el("input"); u.placeholder = t("اسم المستخدم", "Username"); u.setAttribute("aria-label", "username"); u.autocomplete = "off";
   const p = el("input"); p.type = "password"; p.placeholder = t("كلمة السر", "Password"); p.setAttribute("aria-label", "password");
@@ -97,7 +97,7 @@ function chooser() {
   el("button", t("الاختبار النهائي", "Final test"), "alt", () => go(() => quiz(false)));
   el("button", t("المراجع", "References"), "alt", () => go(refs));
 }
-const menu = chooser;
+const menu = () => chooser();
 
 // مسار التعلم التقليدي
 function classic() {
@@ -289,8 +289,8 @@ function result() {
   page(t("نتيجتي", "My results"));
   el("div", t("الاختبار النهائي: ", "Final test: ") + (S.post === null ? t("لم يُجرَ", "Not taken") : S.post + "%"), "box");
   const units = UNITS.filter((_, j) => S.done["u" + j]).length;
-  const games = ["g_phish", "g_pass", "g_virus", "g_pairs", "g_wheel", "g_escape"].filter(k => S.done[k]).length;
-  el("div", t("الوحدات المكتملة: ", "Lessons done: ") + units + " / " + UNITS.length + "\n" + t("الألعاب المكتملة: ", "Games done: ") + games + " / 6\n" + t("النقاط: ", "Points: ") + S.pts, "box");
+  const games = ["g_phish", "g_pass", "g_virus", "g_pairs", "g_wheel", "g_escape", "g_maze", "g_city"].filter(k => S.done[k]).length;
+  el("div", t("الوحدات المكتملة: ", "Lessons done: ") + units + " / " + UNITS.length + "\n" + t("الألعاب المكتملة: ", "Games done: ") + games + " / 8\n" + t("النقاط: ", "Points: ") + S.pts, "box");
   const b = el("p", S.badges.length ? "" : t("لا شارات بعد. أكمل الدروس والألعاب.", "No badges yet. Finish lessons and games."));
   S.badges.forEach(x => { const s = document.createElement("span"); s.className = "badge"; s.textContent = "🏅 " + x; b.appendChild(s); });
   el("button", t("رجوع", "Back"), "", () => go(menu));
